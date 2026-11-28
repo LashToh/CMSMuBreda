@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from '../../context/LanguageContext';
 import LanguageSwitcher from '../LanguageSwitcher';
 import InfoMenu from '../InfoMenu';
+import MarketNotifications from '../MarketNotifications';
 import './CmsShell.scss';
 
 const LINKS = [
@@ -59,6 +60,7 @@ export default function CmsShell() {
             <LanguageSwitcher />
             {isAuthenticated ? (
               <>
+                <MarketNotifications key={user.username} />
                 <span className="cms-shell__user">{user.username}</span>
                 <button type="button" className="btn btn--secondary" onClick={() => logout()}>
                   {t('nav.logout')}

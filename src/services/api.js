@@ -175,8 +175,8 @@ export async function fetchMarketListings(filters = {}) {
   return request(`/api/market/listings${query ? `?${query}` : ''}`);
 }
 
-function marketMutation(path, body) {
-  const key = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+function marketMutation(path, body, requestKey) {
+  const key = requestKey || globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   return request(path, {
     method: 'POST',
     body,
@@ -189,6 +189,10 @@ export async function fetchMarketInventory() {
   return request('/api/market/inventory', { auth: true });
 }
 
+export async function transferMarketInventory(payload, requestKey) {
+  return marketMutation('/api/market/inventory/transfer', payload, requestKey);
+}
+
 export async function fetchMyMarket() {
   return request('/api/market/me', { auth: true });
 }
@@ -199,6 +203,19 @@ export async function fetchMarketOffers() {
 
 export async function fetchMarketWallet() {
   return request('/api/market/wallet', { auth: true });
+}
+
+export function fetchMarketNotifications() {
+  return request('/api/market/notifications', { auth: true });
+}
+
+export function markMarketNotificationRead(id = null) {
+  return request('/api/market/notifications/read', { method: 'POST', body: { id }, auth: true });
+}
+
+export function fetchMarketSalesAudit(filters) {
+  const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== ''));
+  return request('/api/market/audit/sales?' + query, { auth: true });
 }
 
 export async function fetchMarketHistory() {
@@ -217,8 +234,16 @@ export async function cancelMarketListing(listingId) {
   });
 }
 
-export async function buyMarketListing(listingId) {
-  return marketMutation(`/api/market/listings/${encodeURIComponent(listingId)}/buy`, {});
+export function editMarketListingPrice(listingId, priceComponents) {
+  return marketMutation(`/api/market/listings/${encodeURIComponent(listingId)}/price`, { priceComponents });
+}
+
+export function extendMarketListing(listingId) {
+  return marketMutation(`/api/market/listings/${encodeURIComponent(listingId)}/extend`, {});
+}
+
+export function buyMarketListing(listingId, priceComponents) {
+  return marketMutation(`/api/market/listings/${encodeURIComponent(listingId)}/buy`, { priceComponents });
 }
 
 export async function makeMarketOffer(listingId, payload) {
@@ -229,8 +254,12 @@ export async function decideMarketOffer(offerId, decision) {
   return marketMutation(`/api/market/offers/${encodeURIComponent(offerId)}/decision`, { decision });
 }
 
-export async function withdrawMarketBalance(payload) {
-  return marketMutation('/api/market/wallet/withdraw', payload);
+export async function depositMarketBalance(payload, requestKey) {
+  return marketMutation('/api/market/wallet/deposit', payload, requestKey);
+}
+
+export async function withdrawMarketBalance(payload, requestKey) {
+  return marketMutation('/api/market/wallet/withdraw', payload, requestKey);
 }
 
 export async function fetchShopItems({ categoryId, q } = {}) {

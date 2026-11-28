@@ -100,6 +100,11 @@ export const config = {
   },
 
   features: featureFlags,
+  market: {
+    openMuWebsiteApiUrl: env('MARKET_OPENMU_WEBSITE_API_URL', '').replace(/\/$/, ''),
+    openMuWebsiteApiKey: env('MARKET_OPENMU_WEBSITE_API_KEY', ''),
+    requestTimeoutMs: envInt('MARKET_GAME_SERVER_TIMEOUT_MS', 5000),
+  },
   mu: muSchema,
   server: serverInfo,
 

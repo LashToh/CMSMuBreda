@@ -1,0 +1,33 @@
+.market-notifications {
+  position: relative;
+  &__bell {
+    position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px;
+    border: 1px solid #466578; border-radius: 8px; background: #152d3c; color: #efd196; cursor: pointer;
+    span { position: absolute; top: -5px; right: -5px; padding: 2px 5px; border-radius: 10px; background: #e8c879; color: #211b11; font-size: .68rem; }
+  }
+  &__panel {
+    position: absolute; z-index: 60; top: calc(100% + .5rem); right: 0; width: min(340px, calc(100vw - 24px));
+    max-height: min(480px, 70vh); overflow: auto; display: grid; gap: .4rem; padding: .75rem;
+    border: 1px solid #416a80; border-radius: 10px; background: #132937; color: #eaf5fa; box-shadow: 0 12px 30px #0007;
+    header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    button { justify-self: start; background: #234659; color: #d3eaf5; border: 1px solid #486e83; border-radius: 6px; cursor: pointer; padding: .3rem .5rem; }
+    a { display: grid; gap: .2rem; padding: .55rem; border: 1px solid #2d4d60; border-radius: 7px; color: inherit; text-decoration: none; }
+    a.is-unread { background: #214254; border-color: #548296; }
+    a:hover { border-color: #e9c781; }
+    time, p { font-size: .75rem; color: #aec9d7; }
+  }
+  @media (max-width: 640px) {
+    &__panel { position: fixed; top: 72px; right: 12px; }
+  }
+}
+
+.market-notifications__arrival {
+  position: fixed; right: 16px; bottom: 18px; z-index: 90; display: flex; align-items: flex-start;
+  gap: .75rem; width: min(320px, calc(100vw - 32px)); padding: .7rem .9rem;
+  border: 1px solid #638c9f; border-radius: 9px; background: #173746; color: #e6f2f8;
+  box-shadow: 0 8px 22px #0007;
+  a { display: grid; flex: 1; gap: .2rem; color: inherit; text-decoration: none; }
+  strong { color: #f2d48d; }
+  span { font-size: .8rem; }
+  button { border: 0; color: #deebef; background: transparent; cursor: pointer; }
+}

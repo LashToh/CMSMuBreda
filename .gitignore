@@ -31,3 +31,8 @@ patches/**
 
 # Images uploaded from AdminCP (guides editor)
 server/data/uploads/
+
+# Breda: credenciales de Firebase y carpetas locales
+_to_delete/
+*firebase*adminsdk*.json
+service-account*.json

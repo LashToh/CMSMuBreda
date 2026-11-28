@@ -15,6 +15,9 @@ import installRoutes, { serveInstallPage } from './install/routes.js';
 import { isInstalled } from './install/state.js';
 import { loadAdminConfigOnBoot } from './services/adminConfigService.js';
 
+import { startListingExpiry } from './services/marketService.js';
+import { startMarketPush } from './services/marketNotifications.js';
+
 loadAdminConfigOnBoot();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -136,6 +139,8 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 const server = app.listen(config.api.port, () => {
+  startListingExpiry();
+  startMarketPush();
   console.log(`[CMSMuBreda] API listening on http://localhost:${config.api.port}`);
   console.log(`[CMSMuBreda] MU_DATABASE_MODE=${config.muDatabaseMode}`);
   console.log(`[CMSMuBreda] HASH_METHOD=${config.hashMethod}`);

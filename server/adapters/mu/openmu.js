@@ -254,6 +254,49 @@ function mapAccount(row) {
 const ACCOUNT_SELECT = `"Id" AS id, "LoginName" AS username, "EMail" AS email, "State" AS state, "PasswordHash" AS password_hash`;
 
 export const accounts = {
+  async authenticate(username, password) {
+    if (!config.market.openMuWebsiteApiUrl || !config.market.openMuWebsiteApiKey) {
+      throw new AppError('MU Breda website login is not configured.', { status: 503, code: 'GAME_SERVER_UNAVAILABLE' });
+    }
+
+    let response;
+    try {
+      response = await fetch(`${config.market.openMuWebsiteApiUrl}/api/website/login`, {
+        method: 'POST',
+        headers: {
+          'X-Api-Key': config.market.openMuWebsiteApiKey,
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ loginName: username, password }),
+        signal: AbortSignal.timeout(config.market.requestTimeoutMs),
+      });
+    } catch {
+      throw new AppError('MU Breda is temporarily unavailable.', { status: 503, code: 'GAME_SERVER_UNAVAILABLE' });
+    }
+
+    if (response.status === 401) return null;
+    if (response.status === 429) {
+      throw new AppError('Too many failed login attempts. Try again later.', { status: 429, code: 'LOGIN_LOCKED' });
+    }
+    if (response.status === 403) {
+      throw new AppError('The MU Breda API key needs the Website login permission.', { status: 503, code: 'LOGIN_PERMISSION_REQUIRED' });
+    }
+    if (!response.ok) {
+      throw new AppError('MU Breda is temporarily unavailable.', { status: 503, code: 'GAME_SERVER_UNAVAILABLE' });
+    }
+
+    const account = await response.json().catch(() => null);
+    if (!account?.loginName) {
+      throw new AppError('MU Breda returned an invalid login response.', { status: 503, code: 'INVALID_GAME_SERVER_RESPONSE' });
+    }
+    const state = String(account.state || '').replace(/[\s_-]/g, '').toLowerCase();
+    if (state === 'banned' || state === 'temporarilybanned') {
+      throw new AppError('This account is banned.', { status: 403, code: 'ACCOUNT_BANNED' });
+    }
+
+    return { username: account.loginName, email: null, guid: null, bloc: 0 };
+  },
   async findByUsername(username) {
     const rows = await pgQuery(
       `SELECT ${ACCOUNT_SELECT} FROM data."Account" WHERE lower("LoginName") = lower($1) LIMIT 1`,

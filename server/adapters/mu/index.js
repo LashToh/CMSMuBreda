@@ -17,6 +17,7 @@ export const mu = {
   isMock: () => config.isMock,
 
   accounts: {
+    authenticate: (...a) => pick().accounts.authenticate?.(...a),
     findByUsername: (...a) => pick().accounts.findByUsername(...a),
     findByEmail: (...a) => pick().accounts.findByEmail(...a),
     create: (...a) => pick().accounts.create(...a),

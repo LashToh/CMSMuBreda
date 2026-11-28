@@ -39,47 +39,50 @@ export async function registerAccount(input) {
 }
 
 export async function login(input, res) {
-  const account = await mu.accounts.findByUsername(input.username);
-  if (!account) {
-    throw new AppError('Invalid username or password.', { status: 401, code: 'INVALID_CREDENTIALS' });
-  }
-
-  if (Number(account.bloc) === 1) {
-    throw new AppError('This account is banned.', { status: 403, code: 'ACCOUNT_BANNED' });
-  }
-
-  const valid = await mu.accounts.validatePassword(input.username, input.password);
-  if (!valid) {
-    throw new AppError('Invalid username or password.', { status: 401, code: 'INVALID_CREDENTIALS' });
+  let account;
+  if (config.muBackend === 'openmu') {
+    account = await mu.accounts.authenticate(input.username, input.password);
+    if (!account) {
+      throw new AppError('Invalid username or password.', { status: 401, code: 'INVALID_CREDENTIALS' });
+    }
+  } else {
+    account = await mu.accounts.findByUsername(input.username);
+    if (!account) {
+      throw new AppError('Invalid username or password.', { status: 401, code: 'INVALID_CREDENTIALS' });
+    }
+    if (Number(account.bloc) === 1) {
+      throw new AppError('This account is banned.', { status: 403, code: 'ACCOUNT_BANNED' });
+    }
+    const valid = await mu.accounts.validatePassword(input.username, input.password);
+    if (!valid) {
+      throw new AppError('Invalid username or password.', { status: 401, code: 'INVALID_CREDENTIALS' });
+    }
   }
 
   const isAdmin = config.adminUsernames.includes(String(account.username).toLowerCase());
-  const token = signToken({
-    username: account.username,
-    guid: account.guid,
-    isAdmin,
-  });
+  const token = signToken({ username: account.username, guid: account.guid, isAdmin });
   setAuthCookie(res, token);
-
   appendAudit({ action: 'account.login', username: account.username });
 
   return {
     token,
-    user: {
-      username: account.username,
-      email: account.email,
-      guid: account.guid,
-      isAdmin,
-    },
+    user: { username: account.username, email: account.email, guid: account.guid, isAdmin },
   };
 }
-
 export function logout(res) {
   clearAuthCookie(res);
   return { message: 'Logged out.' };
 }
 
 export async function getCurrentUser(username) {
+  if (config.muBackend === 'openmu') {
+    return {
+      username,
+      email: null,
+      guid: null,
+      isAdmin: config.adminUsernames.includes(String(username).toLowerCase()),
+    };
+  }
   const account = await mu.accounts.findByUsername(username);
   if (!account) {
     throw new AppError('Account not found.', { status: 404, code: 'NOT_FOUND' });

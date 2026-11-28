@@ -1,3 +1,6 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 function flag(name, fallback = false) {
   const value = process.env[name];
   if (value === undefined || value === '') return fallback;

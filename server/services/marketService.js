@@ -4,19 +4,34 @@ import { AppError } from '../utils/errors.js';
 
 const MUTATING_METHODS = new Set([
   'publishListing',
+  'editListingPrice',
+  'extendListing',
   'cancelListing',
   'buyListing',
   'makeOffer',
   'decideOffer',
   'withdrawBalance',
+  'depositBalance',
+  'transferInventoryItem',
 ]);
+
+export function startListingExpiry() {
+  if (!config.features.playerMarket || config.isMock || config.muBackend !== 'openmu') return;
+  const sweep = () => marketAdapter.expireListings().catch((error) => {
+    console.warn('[Market] Listing expiry failed (%s).', error.code || error.name);
+  });
+  void sweep();
+  setInterval(sweep, 60_000).unref();
+}
 
 export async function getStatus() {
   const bridge = await marketAdapter.getStatus();
   return {
     enabled: Boolean(config.features.playerMarket),
     connected: Boolean(config.features.playerMarket && bridge.connected),
-    previewOnly: !config.features.playerMarket || Boolean(bridge.previewOnly),
+    // Demonstration data is permitted only in the explicitly configured mock environment.
+    // A disconnected production backend must render an empty/error state, never sample listings.
+    previewOnly: Boolean(config.isMock && bridge.previewOnly),
     capabilities: bridge.capabilities,
     stats: bridge.stats || null,
   };
@@ -56,14 +71,18 @@ async function invoke(method, ...args) {
   return marketAdapter[method](...args);
 }
 
-export const getInventory = (username) => invoke('getInventory', username);
+export const getInventory = (username, webOnly) => invoke('getInventory', username, webOnly);
+export const transferInventoryItem = (username, input, idempotencyKey) => invoke('transferInventoryItem', username, input.gameItemId, input.destination, idempotencyKey);
 export const getAccountMarket = (username) => invoke('getAccountMarket', username);
 export const getOffers = (username) => invoke('getOffers', username);
 export const getWallet = (username) => invoke('getWallet', username);
 export const getHistory = (username, filters) => invoke('getHistory', username, filters);
 export const publishListing = (username, input, idempotencyKey) => invoke('publishListing', username, input, idempotencyKey);
 export const cancelListing = (username, listingId, idempotencyKey) => invoke('cancelListing', username, listingId, idempotencyKey);
-export const buyListing = (username, listingId, idempotencyKey) => invoke('buyListing', username, listingId, idempotencyKey);
+export const editListingPrice = (username, listingId, input, idempotencyKey) => invoke('editListingPrice', username, listingId, input, idempotencyKey);
+export const extendListing = (username, listingId, idempotencyKey) => invoke('extendListing', username, listingId, idempotencyKey);
+export const buyListing = (username, listingId, input, idempotencyKey) => invoke('buyListing', username, listingId, input, idempotencyKey);
 export const makeOffer = (username, listingId, input, idempotencyKey) => invoke('makeOffer', username, listingId, input, idempotencyKey);
 export const decideOffer = (username, offerId, input, idempotencyKey) => invoke('decideOffer', username, offerId, input, idempotencyKey);
+export const depositBalance = (username, input, idempotencyKey) => invoke('depositBalance', username, input, idempotencyKey);
 export const withdrawBalance = (username, input, idempotencyKey) => invoke('withdrawBalance', username, input, idempotencyKey);

@@ -35,10 +35,12 @@ import {
 } from '../data/downloadMirrors';
 import AdminGuidesEditor from './AdminGuidesEditor';
 import { htmlifyGuides } from '../utils/guideHtml';
+import MarketSalesAudit from '../components/MarketSalesAudit';
 import './AdminPage.scss';
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard' },
+  { id: 'marketAudit', label: 'Auditoría del mercado' },
   { id: 'visits', label: 'Visits' },
   { id: 'accounts', label: 'Accounts' },
   { id: 'news', label: 'News' },
@@ -549,6 +551,8 @@ export default function AdminPage() {
 
       {error && <div className="cms-alert cms-alert--error">{error}</div>}
       {msg && <div className="cms-alert cms-alert--info">{msg}</div>}
+
+      {tab === 'marketAudit' && <MarketSalesAudit />}
 
       {tab === 'dashboard' && data && (
         <>

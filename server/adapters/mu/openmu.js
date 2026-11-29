@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { pgQuery, getPgPool } from '../../db/pgPool.js';
 import { config } from '../../config/index.js';
@@ -656,8 +657,12 @@ export const currency = {
     return currency.getBalances(username);
   },
 
-  /** Web shop: only offline, so the server doesn't overwrite the balance when it saves. */
-  async deduct(username, currencyKey, amount) {
+  /**
+   * Web shop: MU Breda charges the coins (POST /api/website/accounts/{login}/cash-shop/charges) while it
+   * holds the account's login reservation, so a game session can't overwrite the balance. The same
+   * Idempotency-Key never charges twice, which makes the one automatic retry after a network error safe.
+   */
+  async deduct(username, currencyKey, amount, requestKey = randomUUID()) {
     const column = CURRENCY_COLUMN[currencyKey];
     if (!column) {
       throw new AppError('Currency is not available on this server.', {
@@ -665,16 +670,63 @@ export const currency = {
         code: 'FEATURE_DISABLED',
       });
     }
-    await ensureAccountOffline(username);
-    const result = await getPgPool().query(
-      `UPDATE data."Account" SET "${column}" = "${column}" - $2
-       WHERE lower("LoginName") = lower($1) AND "${column}" >= $2`,
-      [username, Math.trunc(Number(amount) || 0)],
-    );
-    if (!result.rowCount) {
+    if (!config.market.openMuWebsiteApiUrl || !config.market.openMuWebsiteApiKey) {
+      throw new AppError('The MU Breda website API is not configured for shop purchases.', {
+        status: 503,
+        code: 'GAME_SERVER_UNAVAILABLE',
+      });
+    }
+    const charge = () =>
+      fetch(`${config.market.openMuWebsiteApiUrl}/api/website/accounts/${encodeURIComponent(username)}/cash-shop/charges`, {
+        method: 'POST',
+        headers: {
+          'X-Api-Key': config.market.openMuWebsiteApiKey,
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'Idempotency-Key': requestKey,
+        },
+        body: JSON.stringify({ coin: column, amount: Math.trunc(Number(amount) || 0) }),
+        signal: AbortSignal.timeout(config.market.requestTimeoutMs),
+      });
+    let response;
+    try {
+      response = await charge();
+    } catch {
+      try {
+        response = await charge();
+      } catch {
+        throw new AppError('MU Breda could not confirm the purchase. Check your balance before trying again.', {
+          status: 503,
+          code: 'GAME_SERVER_UNAVAILABLE',
+        });
+      }
+    }
+    if (response.ok) return currency.getBalances(username);
+
+    const body = await response.json().catch(() => ({}));
+    const detail = String(body?.error || body?.message || '');
+    if (response.status === 409 && detail === 'CASH_SHOP_INSUFFICIENT') {
       throw new AppError('Insufficient balance.', { status: 400, code: 'INSUFFICIENT_FUNDS' });
     }
-    return currency.getBalances(username);
+    if (response.status === 409 && /online|busy|offline leveling|sign out/i.test(detail)) {
+      throw new AppError('Account must be offline to perform this action.', { status: 400, code: 'ACCOUNT_ONLINE' });
+    }
+    if (response.status === 409 && detail === 'CASH_SHOP_ACCOUNT_UNAVAILABLE') {
+      throw new AppError('This account cannot buy in the shop.', { status: 403, code: 'ACCOUNT_UNAVAILABLE' });
+    }
+    if (response.status === 403) {
+      throw new AppError('The MU Breda API key needs the website_cash_shop_charge permission.', {
+        status: 503,
+        code: 'CASH_SHOP_PERMISSION_REQUIRED',
+      });
+    }
+    if (response.status === 400) {
+      throw new AppError('Invalid shop purchase.', { status: 400, code: 'VALIDATION_ERROR' });
+    }
+    if (response.status === 409) {
+      throw new AppError(detail || 'The purchase could not be completed.', { status: 409, code: 'CASH_SHOP_CONFLICT' });
+    }
+    throw new AppError('MU Breda is temporarily unavailable.', { status: 503, code: 'GAME_SERVER_UNAVAILABLE' });
   },
 };
 

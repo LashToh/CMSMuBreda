@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { config } from '../config/index.js';
 import { readStore, updateStore, appendAudit } from '../data/cmsStore.js';
 import { mu } from '../adapters/mu/index.js';
@@ -56,10 +57,13 @@ export async function purchase(username, itemId) {
     });
   }
 
-  await mu.currency.deduct(username, item.currency, item.price);
+  // One key per purchase: the game server never charges the same key twice.
+  const chargeKey = randomUUID();
+  await mu.currency.deduct(username, item.currency, item.price, chargeKey);
 
   const purchase = {
     id: `${Date.now()}`,
+    chargeKey,
     username,
     itemId: item.id,
     itemName: item.name,

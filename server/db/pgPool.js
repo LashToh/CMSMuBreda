@@ -7,24 +7,42 @@ import { config } from '../config/index.js';
  * DB_DATABASE defaults to "openmu" for this backend.
  */
 let pool = null;
+let lockPool = null;
 
-export function getPgPool() {
+function createPool(max, label) {
   if (config.isMock) {
     throw new Error('Database pool requested while MU_DATABASE_MODE=mock');
   }
-  if (pool) return pool;
-  pool = new pg.Pool({
+  const created = new pg.Pool({
     host: config.db.host,
     port: config.db.port,
     user: config.db.user,
     password: config.db.password,
     database: config.db.database,
-    max: 10,
+    max,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000,
   });
-  pool.on('error', (err) => console.error('[pg]', err.message));
+  created.on('error', (err) => console.error(label, err.message));
+  return created;
+}
+
+export function getPgPool() {
+  if (!pool) pool = createPool(10, '[pg]');
   return pool;
+}
+
+/**
+ * Separate pool for the market's long item-lock transactions, which wait on OpenMU while they
+ * hold a connection. Keeping them apart stops them from exhausting the pool of regular queries.
+ * Size: MARKET_LOCK_POOL_MAX (default 4).
+ */
+export function getPgLockPool() {
+  if (!lockPool) {
+    const configured = Number.parseInt(process.env.MARKET_LOCK_POOL_MAX || '', 10);
+    lockPool = createPool(Number.isInteger(configured) && configured > 0 ? configured : 4, '[pg-lock]');
+  }
+  return lockPool;
 }
 
 export async function pgQuery(text, params = []) {

@@ -11,6 +11,7 @@ import accountRoutes from './account.js';
 import donationsRoutes from './donations.js';
 import launcherRoutes from './launcher.js';
 import marketRoutes from './market.js';
+import marketAppRoutes from './marketApp.js';
 import * as publicController from '../controllers/publicController.js';
 import * as adminController from '../controllers/adminController.js';
 import * as authController from '../controllers/authController.js';
@@ -22,7 +23,7 @@ const router = Router();
 // and for the rankings on every tab), so they get a limit of their own, much higher: the
 // strict one is for logins, accounts and payments. The Season 6 launcher downloads the client
 // file by file (a few hundred on the first run), so it is a public read too.
-const PUBLIC_READS = ['/health', '/server', '/about', '/guides', '/rankings', '/news', '/downloads', '/shop/categories', '/shop/items', '/market/status', '/market/listings', '/market/notifications', '/vote/sites', '/launcher/s6'];
+const PUBLIC_READS = ['/health', '/server', '/about', '/guides', '/rankings', '/news', '/downloads', '/shop/categories', '/shop/items', '/market/status', '/market/listings', '/market/notifications', '/market-app', '/vote/sites', '/launcher/s6'];
 const isPublicRead = (req) =>
   (req.method === 'GET' && PUBLIC_READS.some((p) => req.path === p || req.path.startsWith(`${p}/`))) ||
   // Page-view pings are as frequent as reads: they must not use up the strict budget of logins and payments.
@@ -71,6 +72,8 @@ router.get('/news/:id', publicController.newsOne);
 router.get('/downloads', publicController.downloads);
 
 router.use('/market', marketRoutes);
+// Over-the-air updates of the Android market app (expo-updates).
+router.use('/market-app', marketAppRoutes);
 
 router.get('/shop/categories', publicController.shopCategories);
 router.get('/shop/items', publicController.shopItems);

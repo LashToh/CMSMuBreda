@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  FaAndroid,
   FaBoxOpen,
   FaArrowLeft,
   FaArrowRight,
@@ -47,6 +48,8 @@ import {
 } from '../services/api';
 import { excellentFilters, excellentOptionKeys } from '../../shared/marketExcellentOptions';
 import './MarketPage.scss';
+
+const MARKET_APK_URL = import.meta.env.VITE_MARKET_APK_URL || '/downloads/MarketBreda.apk';
 
 const SAMPLE_LISTINGS = [
   { id: 1, itemType: '0-22', name: 'Bone Blade', category: 'weapon', className: 'Dark Knight', level: '+13', options: 'Excellent · Skill · Luck', price: 85000000, currency: 'Zen', age: 'hace 4 min', mark: '13', tone: 'steel', qualities: ['excellent', 'skill', 'luck'] },
@@ -1232,6 +1235,10 @@ export default function MarketPage() {
         <h1>{t('market.titleShort')}</h1>
         <p>{t('market.subtitle')}</p>
         <span className={`market-status${marketStatus?.connected ? ' is-live' : ''}`}><FaShieldAlt /> {marketStatus?.connected ? t('market.liveBadge') : isPreview ? t('market.sampleBadge') : t('market.connectionError')}</span>
+        <div className="market-app-download">
+          <a className="market-app-download__button" href={MARKET_APK_URL} download><FaAndroid aria-hidden="true" /> {t('market.downloadAndroid')}</a>
+          <small>{t('market.downloadAndroidHint')}</small>
+        </div>
       </div>
 
       <div className="market-mainbar">

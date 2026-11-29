@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS breda_web.market_listing (
   price_components jsonb NOT NULL,
   accept_offers boolean NOT NULL DEFAULT false,
   offer_currencies text[] NOT NULL DEFAULT '{}',
-  status text NOT NULL CHECK (status IN ('active', 'cancelled', 'processing', 'sold')),
+  status text NOT NULL CHECK (status IN ('active', 'cancelled', 'expired', 'processing', 'sold')),
   idempotency_key text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),

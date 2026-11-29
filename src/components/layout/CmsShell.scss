@@ -69,15 +69,16 @@
 
 .cms-shell__nav {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 1.5rem;
+  gap: clamp(0.75rem, 1.2vw, 1.5rem);
 
   a {
     font-family: $font-display;
-    font-size: 0.9375rem;
+    font-size: clamp(0.8rem, 0.95vw, 0.9375rem);
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: clamp(0.08em, 0.12vw, 0.14em);
+    white-space: nowrap;
     text-transform: uppercase;
     color: rgba(245, 230, 200, 0.82);
     text-decoration: none;
@@ -120,6 +121,48 @@
   }
 }
 
+// "New" highlight of the Market link: a subtle golden shimmer and the golden underline always visible.
+.cms-shell__nav a.cms-shell__nav-new {
+  white-space: nowrap;
+
+  &::after {
+    width: 100%;
+    opacity: 0.75;
+  }
+
+  &:hover::after,
+  &.is-active::after {
+    opacity: 1;
+  }
+}
+
+.cms-shell__nav-shimmer {
+  background: linear-gradient(100deg, rgba(245, 230, 200, 0.86) 0%, rgba(245, 230, 200, 0.86) 38%, #fff6d6 48%, $color-gold 52%, rgba(245, 230, 200, 0.86) 62%, rgba(245, 230, 200, 0.86) 100%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: cms-shell-nav-shimmer 4.5s ease-in-out infinite;
+
+  .is-active & {
+    background-image: linear-gradient(100deg, $color-gold 0%, $color-gold 40%, #fff6d6 50%, $color-gold 60%, $color-gold 100%);
+  }
+}
+
+@keyframes cms-shell-nav-shimmer {
+  0%, 55% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms-shell__nav-shimmer {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
+
 .cms-shell__actions {
   display: flex;
   align-items: center;
@@ -127,10 +170,34 @@
 }
 
 .cms-shell__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
   font-family: $font-display;
   font-size: 0.8rem;
   color: $color-gold;
   letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    border-color: rgba(212, 175, 55, 0.45);
+    background-color: rgba(212, 175, 55, 0.08);
+  }
+}
+
+.cms-shell__user-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .cms-shell__main {

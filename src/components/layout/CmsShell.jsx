@@ -11,7 +11,7 @@ const LINKS = [
   { to: '/news', key: 'news' },
   { to: '/about', key: 'about', submenu: true },
   { to: '/rankings', key: 'rankings' },
-  { to: '/market', key: 'market' },
+  { to: '/market', key: 'market', isNew: true },
   { to: '/donate', key: 'donate' },
   { to: '/downloads', key: 'downloads' },
 ];
@@ -38,16 +38,17 @@ export default function CmsShell() {
                   key={link.to}
                   to={link.to}
                   end={link.end}
-                  className={({ isActive }) => (isActive ? 'is-active' : '')}
+                  className={({ isActive }) => [isActive ? 'is-active' : '', link.isNew ? 'cms-shell__nav-new' : ''].filter(Boolean).join(' ')}
                 >
-                  {t(`nav.${link.key}`)}
+                  {link.isNew ? (
+                    <>
+                      <span className="cms-shell__nav-shimmer">{t(`nav.${link.key}`)}</span>
+                    </>
+                  ) : (
+                    t(`nav.${link.key}`)
+                  )}
                 </NavLink>
               ),
-            )}
-            {isAuthenticated && (
-              <NavLink to="/account" className={({ isActive }) => (isActive ? 'is-active' : '')}>
-                {t('nav.account')}
-              </NavLink>
             )}
             {isAdmin && (
               <NavLink to="/admin" className={({ isActive }) => (isActive ? 'is-active' : '')}>
@@ -61,7 +62,18 @@ export default function CmsShell() {
             {isAuthenticated ? (
               <>
                 <MarketNotifications key={user.username} />
-                <span className="cms-shell__user">{user.username}</span>
+                <NavLink
+                  to="/account"
+                  title={t('nav.account')}
+                  aria-label={`${t('nav.account')}: ${user.username}`}
+                  className={({ isActive }) => `cms-shell__user${isActive ? ' is-active' : ''}`}
+                >
+                  <svg className="cms-shell__user-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+                  </svg>
+                  <span>{user.username}</span>
+                </NavLink>
                 <button type="button" className="btn btn--secondary" onClick={() => logout()}>
                   {t('nav.logout')}
                 </button>

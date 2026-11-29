@@ -271,3 +271,32 @@ El flujo de mercado y las transferencias con personajes conectados ya pasaron la
 - [ ] **Generar el APK actualizado y probarlo en un teléfono Android.** El APK local de `dist` es anterior a los últimos cambios. Instalar una compilación de las ramas revisadas y probar inicio de sesión, compra, oferta y movimientos entre baúles con el personaje conectado. Verificar que el baúl del NPC abierto bloquee el traslado y que se pueda completar al cerrarlo.
 - [ ] **Configurar Firebase Cloud Messaging y verificar el push.** Registrar el paquete Android elegido y configurar `MARKET_GOOGLE_SERVICES_FILE` para el APK y `MARKET_FCM_CREDENTIALS_FILE` en el CMS. Guardar la credencial privada del servidor fuera de Git. Con el APK instalado y la app cerrada, generar avisos de oferta recibida, venta y vencimiento. Confirmar la entrega, el sonido y que al tocar cada aviso se abra Ofertas, Historial o Mis publicaciones, respectivamente. La cola ya se verificó en local. La entrega a un teléfono sigue pendiente.
 - [ ] **Desplegar en los VPS tras validar lo anterior.** Respaldar PostgreSQL, aplicar `deploy/all-in-one/sql/market-settlement.sql` y actualizar el GameServer. Actualizar después el CMS y su configuración del mercado. Confirmar una operación completa con cuentas de prueba en el entorno online y verificar los saldos y el destino del ítem.
+
+## Correcciones del 28/11/2026
+
+### GameServer
+
+- Commit incierto: si PostgreSQL no puede confirmar ni descartar una transferencia en vivo, `PlayerContext.CommitMarketTransferAsync` bloquea los guardados de la sesión y siempre deshace el cambio en memoria. `GameServerAdministration.ApplyMarketTransferAsync` desconecta al jugador dentro del mismo bloqueo de persistencia (reentrante, como el paquete de logout), así ningún paquete actúa sobre ese estado antes de la desconexión.
+- Zen: el gate del Zen es un `lock` que solo cubre la lectura y escritura en memoria. Una transferencia web ya no frena la caída de Zen ni las compras del NPC mientras espera a PostgreSQL. Si la transferencia no se confirma, se revierte solo su delta (recortado a 0..int.MaxValue y registrado en el log si recorta).
+- Jewel Bank: si el banco está ocupado por un movimiento web, el paquete del cliente recibe el estado con resultado `Bad` en lugar de quedar sin respuesta.
+- Lectura del baúl con el personaje conectado: como máximo un guardado cada 10 s por sesión; dentro de ese intervalo la web lee el último estado guardado.
+- `market-settlement.sql` crea el esquema `breda_web` y `market_listing` si no existen (sirve en una base nueva), y un trigger de INSERT fuerza `status='active'`, las fechas (vencimiento a 72 h) y valida `offer_currencies` ⊆ {zen, wcoinc, jewels}.
+- Pendiente (A6): la liquidación en vivo usa el rol `account` de PostgreSQL del GameServer y el valor `live_game_session` como contexto. Para separar permisos haría falta un rol propio de PostgreSQL para el GameServer; no se cambió.
+
+### Webshop por la API
+
+La compra de la webshop ya no descuenta saldo con SQL desde el CMS. El CMS llama a `POST /api/website/accounts/{loginName}/cash-shop/charges` con `{ coin, amount }` (`WCoinC`, `WCoinP`, `GoblinPoints`) e `Idempotency-Key`. OpenMU devuelve un recibo existente si la clave ya se usó; si no, exige la cuenta desconectada y sin offline leveling, la reserva en el LoginServer y ejecuta `breda_web.cash_shop_charge`, que descuenta solo si alcanza el saldo y guarda el recibo en `market_request`. La clave de la API necesita el permiso nuevo `website_cash_shop_charge` (en /api-keys: *Charge the signed-in account's cash shop coins for website shop purchases (offline only)*). Sin `MARKET_OPENMU_WEBSITE_API_URL`/`KEY` la compra responde 503.
+
+### CMS
+
+- `withItemLock` usa un pool de PostgreSQL propio (`MARKET_LOCK_POOL_MAX`, 4 por defecto).
+- `scripts/verify-local-market.mjs` solo corre con `MARKET_VERIFY_LOCAL=1` y el CMS en localhost/127.0.0.1.
+- Mercado: botón **Descargar app Android** (`VITE_MARKET_APK_URL` o `/downloads/MarketBreda.apk`). El APK no va en Git (`public/downloads/*.apk`).
+- Header: el link Mercado tiene un brillo dorado y la etiqueta NUEVO; `prefers-reduced-motion` lo deja estático. El header del CMS oculta el menú en pantallas de tablet y teléfono, así que ahí no se ve.
+- Actualizaciones OTA de la app: `GET /api/market-app/updates/manifest` (protocolo Expo Updates 0/1) y `GET /api/market-app/updates/assets`. Lee `server/data/app-updates/<runtime>/<updateId>/` (o `MARKET_APP_UPDATES_DIR`). Sin firma de código por ahora; los pasos para activarla están en `server/routes/marketApp.js`.
+
+### App
+
+- `MARKET_APP_VARIANT=production` (por defecto) compila `com.mubreda.market` 1.0.0 (versionCode 1), solo HTTPS y con updates desde `https://api.mubreda.net`. `MARKET_APP_VARIANT=local` compila `com.mubreda.market.local` con HTTP solo al host de `EXPO_PUBLIC_API_URL` y sin updates.
+- `build-apk-produccion.ps1` firma el release con el keystore `C:\Users\Neo\MarketBreda-keystore\market-breda-release.jks` y copia el APK a `public\downloads` del CMS. El keystore necesita backup.
+- `publicar-update-app.ps1` arma una actualización OTA y muestra los `scp` al VPS.

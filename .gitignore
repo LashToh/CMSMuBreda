@@ -32,7 +32,14 @@ patches/**
 # Images uploaded from AdminCP (guides editor)
 server/data/uploads/
 
+# OTA updates of the Android market app (published to the VPS by publicar-update-app.ps1)
+server/data/app-updates/
+
 # Breda: credenciales de Firebase y carpetas locales
 _to_delete/
+
+# APK del market (se publica en el VPS, no en Git)
+public/downloads/*.apk
 *firebase*adminsdk*.json
 service-account*.json
+cms-market.tar.gz*

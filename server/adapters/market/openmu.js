@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { excellentFilters, excellentOptionKeys } from '../../../shared/marketExcellentOptions.js';
 import { config } from '../../config/index.js';
 import { AppError } from '../../utils/errors.js';
-import { getPgPool, pgQuery } from '../../db/pgPool.js';
+import { getPgLockPool, pgQuery } from '../../db/pgPool.js';
 
 function isConfigured() {
   return Boolean(config.market.openMuWebsiteApiUrl && config.market.openMuWebsiteApiKey);
@@ -127,7 +127,7 @@ function marketError(message, status = 409, code = 'MARKET_CONFLICT') {
 }
 
 async function withItemLock(itemId, operation) {
-  const client = await getPgPool().connect();
+  const client = await getPgLockPool().connect();
   try {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [itemId]);

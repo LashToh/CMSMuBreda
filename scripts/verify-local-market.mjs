@@ -5,6 +5,11 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 
 const cms = 'http://127.0.0.1:' + (Number(process.env.MARKET_TEST_PORT) || 3001);
+// The test creates and deletes accounts and items directly in PostgreSQL: never against production.
+if (process.env.MARKET_VERIFY_LOCAL !== '1' || !['localhost', '127.0.0.1'].includes(new URL(cms).hostname)) {
+  console.error('verify-local-market: aborted. Set MARKET_VERIFY_LOCAL=1 and run it only against the local Docker and a CMS on localhost/127.0.0.1.');
+  process.exit(1);
+}
 const suffix = randomBytes(3).toString('hex');
 const seller = { id: randomUUID(), name: process.env.MARKET_TEST_ADMIN_NAME || `mks${suffix}`, character: `Mks${suffix}`, inventory: randomUUID(), vault: randomUUID() };
 const buyer = { id: randomUUID(), name: `mkb${suffix}`, character: `Mkb${suffix}`, inventory: randomUUID(), vault: randomUUID() };

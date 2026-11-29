@@ -3,6 +3,7 @@ export default {
     home: 'Inicio',
     rankings: 'Rankings',
     market: 'Mercado',
+    marketNew: 'NUEVO',
     news: 'Noticias',
     about: 'Info',
     aboutGeneral: 'Info general',
@@ -192,7 +193,7 @@ export default {
   },
   market: {
     optionMaxMana: 'Aumenta el maná máximo', optionDefenseRate: 'Aumenta la defensa PvM', optionZen: 'Aumenta la caída de Zen', optionExcellentDamage: 'Probabilidad de daño Excellent', optionDamage: 'Aumenta el daño', optionDamageLevel: 'Daño por nivel', optionSpeed: 'Velocidad de ataque', optionRecoverLife: 'Recupera vida al matar', optionRecoverMana: 'Recupera maná al matar',
-    titleShort: 'Mercado', marketType: 'Tipo de mercado', items: 'Objetos', heroes: 'Personajes', found: 'Encontrados {count}', itemColumn: 'Objeto', optionsColumn: 'Opciones', priceColumn: 'Precio', advancedOptions: 'Opciones excelentes', apply: 'Aplicar', level: 'Nivel', sortOldest: 'Más antiguos', sortLevel: 'Nivel de mejora', sortGear: 'Puntuación de equipo', sortName: 'Nombre A–Z', view: 'Vista de resultados', gridView: 'Vista de cuadrícula', listView: 'Vista de lista', refresh: 'Actualizar publicaciones', heroesTitle: 'Mercado de personajes', heroesText: 'La venta de personajes todavía no está habilitada en esta vista previa.', optionMaxLife: 'Aumenta la vida máxima', optionMaxSd: 'Aumenta el SD máximo', optionDamageDecrease: 'Reduce el daño recibido', optionReflect: 'Refleja el daño', optionSocket: 'Ranuras Socket', optionPvp: 'Opción PvP', luck: 'Suerte', skill: 'Skill',
+    titleShort: 'Mercado', downloadAndroid: 'Descargar app Android', downloadAndroidHint: 'Instalación manual: permití instalar apps de origen desconocido.', marketType: 'Tipo de mercado', items: 'Objetos', heroes: 'Personajes', found: 'Encontrados {count}', itemColumn: 'Objeto', optionsColumn: 'Opciones', priceColumn: 'Precio', advancedOptions: 'Opciones excelentes', apply: 'Aplicar', level: 'Nivel', sortOldest: 'Más antiguos', sortLevel: 'Nivel de mejora', sortGear: 'Puntuación de equipo', sortName: 'Nombre A–Z', view: 'Vista de resultados', gridView: 'Vista de cuadrícula', listView: 'Vista de lista', refresh: 'Actualizar publicaciones', heroesTitle: 'Mercado de personajes', heroesText: 'La venta de personajes todavía no está habilitada en esta vista previa.', optionMaxLife: 'Aumenta la vida máxima', optionMaxSd: 'Aumenta el SD máximo', optionDamageDecrease: 'Reduce el daño recibido', optionReflect: 'Refleja el daño', optionSocket: 'Ranuras Socket', optionPvp: 'Opción PvP', luck: 'Suerte', skill: 'Skill',
     buyDialogTitle: 'Comprar objeto', buyDialogSubtitle: 'Revisá el precio y tu saldo antes de comprar.', payAllTogether: 'Vas a pagar todas estas joyas juntas', sellerPrice: 'Precio del vendedor', bankBalanceUnknown: 'En Banco de Joyas: —', offerYourPrice: 'Ofrecer tu precio', yourOffer: 'Tu oferta', acceptOffers: 'Aceptar contraofertas', offerCurrenciesHint: 'Los compradores podrán ofertar combinando estas monedas.', reservedTitle: 'Monto reservado', offerReserveHelp: 'El monto se reserva: se cobra si el vendedor acepta y vuelve si rechaza o retirás la oferta.', mixedPaymentPending: 'El formato de pago mixto está listo en la web, pero falta soporte en la conexión con el servidor.',
     kicker: 'Portal de comercio · Temporada 6',
     title: 'Mercado de jugadores',

@@ -14,6 +14,7 @@ const CMS_LINKS = [
   { key: 'news', to: '/news' },
   { key: 'about', to: '/about', submenu: true },
   { key: 'rankings', to: '/rankings' },
+  { key: 'market', to: '/market' },
   { key: 'donate', to: '/donate' },
   { key: 'downloads', to: '/downloads' },
 ];

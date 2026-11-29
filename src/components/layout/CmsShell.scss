@@ -30,6 +30,8 @@
 
 .cms-shell__brand {
   display: flex;
+  flex-shrink: 0;
+  white-space: nowrap;
   align-items: center;
   gap: 0.75rem;
   font-family: $font-display;
@@ -69,6 +71,7 @@
 
 .cms-shell__nav {
   display: flex;
+  min-width: 0;
   flex-wrap: nowrap;
   align-items: center;
   gap: clamp(0.75rem, 1.2vw, 1.5rem);
@@ -188,6 +191,35 @@
   &.is-active {
     border-color: rgba(212, 175, 55, 0.45);
     background-color: rgba(212, 175, 55, 0.08);
+  }
+}
+
+.cms-shell__admin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 6px;
+  color: $color-gold;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    border-color: rgba(212, 175, 55, 0.7);
+    background-color: rgba(212, 175, 55, 0.1);
   }
 }
 
@@ -448,4 +480,11 @@
   color: rgba(245, 230, 200, 0.7);
   font-family: $font-body;
   font-size: 1.15rem;
+}
+
+// Con el menú en una sola fila no entra también el texto "MU Breda" en pantallas medianas: queda solo el logo.
+@media (max-width: 1500px) {
+  .cms-shell__brand span {
+    display: none;
+  }
 }

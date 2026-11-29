@@ -50,11 +50,6 @@ export default function CmsShell() {
                 </NavLink>
               ),
             )}
-            {isAdmin && (
-              <NavLink to="/admin" className={({ isActive }) => (isActive ? 'is-active' : '')}>
-                Admin
-              </NavLink>
-            )}
           </nav>
 
           <div className="cms-shell__actions">
@@ -62,6 +57,19 @@ export default function CmsShell() {
             {isAuthenticated ? (
               <>
                 <MarketNotifications key={user.username} />
+                {isAdmin && (
+                  <NavLink
+                    to="/admin"
+                    title="Admin"
+                    aria-label="Admin"
+                    className={({ isActive }) => `cms-shell__admin${isActive ? ' is-active' : ''}`}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
+                      <path d="M9 12l2 2 4-4" />
+                    </svg>
+                  </NavLink>
+                )}
                 <NavLink
                   to="/account"
                   title={t('nav.account')}

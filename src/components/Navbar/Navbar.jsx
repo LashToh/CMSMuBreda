@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
 import { useRegister } from '../../context/RegisterContext';
 import { useTranslation } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import LanguageSwitcher from '../LanguageSwitcher';
-import InfoMenu, { INFO_ITEMS, isInfoPath } from '../InfoMenu';
+import InfoMenu from '../InfoMenu';
+import MobileMenu from '../MobileMenu';
 import './Navbar.scss';
 
 const CMS_LINKS = [
@@ -23,9 +23,10 @@ export default function Navbar() {
   const { openRegister } = useRegister();
   const { t } = useTranslation();
   const { isAuthenticated, user, logout } = useAuth();
-  const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuTop, setMenuTop] = useState('4rem');
+  const headerRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -33,20 +34,22 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [menuOpen]);
-
   const handleNav = (href) => {
     setMenuOpen(false);
     document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  // The panel opens right under the bar, whatever its height is at this width.
+  const toggleMenu = () => {
+    const bottom = headerRef.current?.getBoundingClientRect().bottom;
+    if (bottom) setMenuTop(`${Math.round(bottom)}px`);
+    setMenuOpen((open) => !open);
+  };
 
   return (
-    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+    <header ref={headerRef} className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
       <nav className="navbar__inner">
         <div className="navbar__brand">
           <Link
@@ -125,112 +128,25 @@ export default function Navbar() {
 
         <button
           className="navbar__toggle"
-          onClick={() => setMenuOpen(!menuOpen)}
+          onClick={toggleMenu}
           aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
         >
           {menuOpen ? <HiX /> : <HiMenuAlt3 />}
         </button>
       </nav>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            className="navbar__mobile"
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-          >
-            <LanguageSwitcher className="navbar__mobile-lang" />
-            <ul className="navbar__mobile-links">
-              {CMS_LINKS.map((link, i) => (
-                <motion.li
-                  key={link.to}
-                  initial={{ opacity: 0, x: 40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.06 }}
-                >
-                  {link.submenu ? (
-                    <>
-                      <span className={`navbar__mobile-group${isInfoPath(pathname) ? ' is-active' : ''}`}>
-                        {t(`nav.${link.key}`)}
-                      </span>
-                      <ul className="navbar__mobile-sub">
-                        {INFO_ITEMS.map((sub) => (
-                          <li key={sub.to}>
-                            <NavLink
-                              to={sub.to}
-                              end
-                              className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-                              onClick={closeMenu}
-                            >
-                              {t(`nav.${sub.key}`)}
-                            </NavLink>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <NavLink
-                      to={link.to}
-                      end={link.end}
-                      className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-                      onClick={closeMenu}
-                    >
-                      {t(`nav.${link.key}`)}
-                    </NavLink>
-                  )}
-                </motion.li>
-              ))}
-              {isAuthenticated && (
-                <motion.li
-                  initial={{ opacity: 0, x: 40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: CMS_LINKS.length * 0.06 }}
-                >
-                  <NavLink
-                    to="/account"
-                    className={({ isActive }) => (isActive ? 'is-active' : undefined)}
-                    onClick={closeMenu}
-                  >
-                    {t('nav.account')}
-                  </NavLink>
-                </motion.li>
-              )}
-            </ul>
-            {isAuthenticated ? (
-              <>
-                <Link to="/account" className="btn btn--secondary btn--large" onClick={closeMenu}>
-                  {user?.username || t('nav.account')}
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn--primary btn--large"
-                  onClick={() => { closeMenu(); logout(); }}
-                >
-                  {t('nav.logout')}
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="btn btn--secondary btn--large" onClick={closeMenu}>
-                  {t('nav.login')}
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn--primary btn--large"
-                  onClick={() => { closeMenu(); openRegister(); }}
-                >
-                  {t('nav.register')}
-                </button>
-              </>
-            )}
-            <a href="#download" className="navbar__mobile-play" onClick={(e) => { e.preventDefault(); handleNav('#download'); }}>
-              {t('nav.playNow')}
-            </a>
-          </motion.div>
+      <MobileMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        links={CMS_LINKS}
+        top={menuTop}
+        onRegister={openRegister}
+        extra={(
+          <a href="#download" className="navbar__mobile-play" onClick={(e) => { e.preventDefault(); handleNav('#download'); }}>
+            {t('nav.playNow')}
+          </a>
         )}
-      </AnimatePresence>
+      />
     </header>
   );
 }

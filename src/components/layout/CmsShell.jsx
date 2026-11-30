@@ -1,9 +1,12 @@
+import { useCallback, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { HiMenuAlt3, HiX } from 'react-icons/hi';
 import { useAuth } from '../../context/AuthContext';
 import { useTranslation } from '../../context/LanguageContext';
 import LanguageSwitcher from '../LanguageSwitcher';
 import InfoMenu from '../InfoMenu';
 import MarketNotifications from '../MarketNotifications';
+import MobileMenu from '../MobileMenu';
 import './CmsShell.scss';
 
 const LINKS = [
@@ -19,10 +22,21 @@ const LINKS = [
 export default function CmsShell() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuTop, setMenuTop] = useState('72px');
+  const headerRef = useRef(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  // The panel opens right under the bar, whatever its height is at this width.
+  const toggleMenu = () => {
+    const bottom = headerRef.current?.getBoundingClientRect().bottom;
+    if (bottom) setMenuTop(`${Math.round(bottom)}px`);
+    setMenuOpen((open) => !open);
+  };
 
   return (
     <div className="cms-shell">
-      <header className="cms-shell__header">
+      <header ref={headerRef} className="cms-shell__header">
         <div className="cms-shell__inner">
           <Link to="/" className="cms-shell__brand" aria-label={t('nav.home')}>
             <img src="/assets/logo-b-blue.webp" alt={t('common.logoAlt')} width={48} height={48} />
@@ -96,9 +110,20 @@ export default function CmsShell() {
                 </Link>
               </>
             )}
+            <button
+              type="button"
+              className="cms-shell__toggle"
+              onClick={toggleMenu}
+              aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <HiX /> : <HiMenuAlt3 />}
+            </button>
           </div>
         </div>
       </header>
+
+      <MobileMenu open={menuOpen} onClose={closeMenu} links={LINKS} top={menuTop} showAdmin={isAdmin} />
 
       <main className="cms-shell__main">
         <Outlet />

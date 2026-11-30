@@ -1,0 +1,108 @@
+@use '../../styles/variables' as *;
+
+// The phone and tablet menu (MobileMenu.jsx): an opaque panel under the bar, above the page.
+.mobile-menu {
+  position: fixed;
+  top: var(--mobile-menu-top, 4rem);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: $z-navbar - 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-lg;
+  padding: 2.5rem $spacing-sm 2rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: $color-bg-deep;
+  border-top: 1px solid rgba(90, 143, 168, 0.35);
+  box-sizing: border-box;
+
+  &__lang {
+    margin-bottom: 0.25rem;
+  }
+
+  &__links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 100%;
+
+    a {
+      font-family: $font-display;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(245, 230, 200, 0.88);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+      transition: color $transition-fast;
+
+      &:hover {
+        color: #fff8e7;
+      }
+
+      &.is-active {
+        color: $color-gold;
+      }
+    }
+  }
+
+  &__group {
+    display: block;
+    text-align: center;
+    font-family: $font-display;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(245, 230, 200, 0.88);
+
+    &.is-active {
+      color: $color-gold;
+    }
+  }
+
+  &__sub {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin: 0.8rem 0 0 1rem;
+    padding: 0 0 0 1rem;
+    list-style: none;
+    border-left: 1px solid rgba(240, 208, 138, 0.3);
+
+    a {
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    width: min(18rem, 100%);
+
+    .btn {
+      white-space: nowrap;
+      text-align: center;
+    }
+  }
+}
+
+// Only for the sizes whose bar hides its links.
+@media (min-width: $breakpoint-tablet + 1px) {
+  .mobile-menu {
+    display: none;
+  }
+}

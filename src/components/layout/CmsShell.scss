@@ -238,6 +238,35 @@
   padding-bottom: $spacing-xl;
 }
 
+// The hamburger of tablet and phone sizes, whose panel (MobileMenu) has the links the bar hides.
+.cms-shell__toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.75rem;
+  color: $color-gold;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  @media (max-width: $breakpoint-tablet) {
+    display: inline-flex;
+  }
+}
+
+// On a phone the account, Admin, Login/Register and Logout are in the menu panel; the bar keeps the logo,
+// the language, the market notifications and the hamburger.
+@media (max-width: $breakpoint-mobile) {
+  .cms-shell__actions .btn,
+  .cms-shell__user,
+  .cms-shell__admin {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .cms-shell__inner { gap: 0.45rem; min-height: 62px; }
   .cms-shell__actions { gap: 0.35rem; min-width: 0; }
